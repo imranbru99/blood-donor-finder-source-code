@@ -1,0 +1,15 @@
+{{define "extradocs"}}<h2>Create a request</h2><pre>curl -X POST {{.Base}}/api/v1/requests \
+  -H "Authorization: Bearer $API_KEY" \
+  -d '{"patient": "Rahima Khatun", "hospital_id": 1, "group": "B+", "component": "red", "bags": 2,
+       "needed_at": "2027-01-12T18:00:00+06:00", "urgency": "urgent", "allow_compatible": true,
+       "contact_name": "Kamal Hossain", "contact_phone": "01700-000901"}'</pre><p>Without <code>hospital_id</code>, send <code>hospital</code> (a name) and <code>place_id</code> from <code>/api/v1/places</code>. A new request waits until a volunteer has checked it. Components: <code>whole</code>, <code>red</code>, <code>platelets</code>, <code>plasma</code>. Urgency: <code>critical</code>, <code>urgent</code>, <code>normal</code>.</p>
+<h2>Follow requests</h2><pre>curl "{{.Base}}/api/v1/requests?status=open" -H "Authorization: Bearer $API_KEY"
+curl {{.Base}}/api/v1/requests/12 -H "Authorization: Bearer $API_KEY"</pre><p>The answer holds initials, waves and counts (<code>asked</code>, <code>accepted</code>, <code>gave</code>). Names and numbers of donors, patients and families are never part of it.</p>
+<h2>Blood stock</h2><pre>curl {{.Base}}/api/v1/stock -H "Authorization: Bearer $API_KEY"
+
+curl -X PUT {{.Base}}/api/v1/stock/1 -H "Authorization: Bearer $API_KEY" \
+  -d '{"units": {"red": {"O+": 14, "O-": 2}, "platelets": {"B+": 1}}}'</pre><p>Only the groups you send are changed.</p>
+<h2>Donors and reports</h2><pre>curl {{.Base}}/api/v1/donors -H "Authorization: Bearer $API_KEY"
+curl "{{.Base}}/api/v1/reports?days=90" -H "Authorization: Bearer $API_KEY"
+curl {{.Base}}/api/v1/places</pre><p>Donors come with a code, group, district and next possible day, and need a key with write access. The list of places needs no key.</p>
+<h2>SMS gateway</h2><p>Under <b>Rules and settings</b> an owner can connect any gateway that takes a <code>POST</code> as JSON or as a form. The names of the fields are free. Each call carries <code>X-Signature</code>, the hex HMAC-SHA256 of the body with your key. A status of 2xx counts as delivered to the gateway; anything else is tried three times.</p>{{end}}
